@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { PromptDTO } from './web.dto';
 import { Ollama } from 'ollama';
-import prompt from './prompt.json';
+import { prompt } from './prompt/prompt';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import * as cacheManager_1 from 'cache-manager';
 
@@ -12,7 +12,7 @@ export class Service {
   ) {}
 
   public async llm_scrapping(dto: PromptDTO): Promise<string> {
-    const cacheKeys = `scrap:${dto.elemento}:${dto.idioma}`;
+    const cacheKeys = `scrap:${dto.produto}:${dto.idioma}:${dto.pais}`;
 
     const cachedResult = await this.cacheManager.get<string>(cacheKeys);
     if (cachedResult) {
@@ -22,35 +22,36 @@ export class Service {
 
     const client = await this.clientCreate();
 
+    const comando: string = prompt(dto.produto, dto.idioma, dto.pais);
+
     const web_scrapping = await client.webSearch({
-      query: `Siga as diretrizes desse ${JSON.stringify(prompt)} de configurações para realizar a extração do elemento ${dto.elemento} no idioma ${dto.idioma}`,
-      maxResults: 1,
+      query: `Siga as diretrizes do prompt: ${comando}`,
     });
 
     const result = web_scrapping.results
       .map((result) => result.content)
       .join('\n');
 
-    const response = await client.chat({
-      model: 'qwen3-coder:480b',
-      messages: [
-        {
-          role: 'user',
-          content: `Extraia Nome, Massa Atômica, Número Atômico e Configuração Eletrônica deste texto: ${result}`,
-        },
-      ],
-      format: 'string',
-    });
+    // const response = await client.chat({
+    //   model: 'qwen3-coder:480b',
+    //   messages: [
+    //     {
+    //       role: 'user',
+    //       content: `Extraia Nome, Massa Atômica, Número Atômico e Configuração Eletrônica deste texto: ${result}`,
+    //     },
+    //   ],
+    //   format: 'string',
+    // });
 
-    if (!response) {
-      throw new HttpException(
-        'A extração não retornou nenhum conteú do válido',
-        HttpStatus.NO_CONTENT,
-      );
-    }
+    // if (!response) {
+    //   throw new HttpException(
+    //     'A extração não retornou nenhum conteú do válido',
+    //     HttpStatus.NO_CONTENT,
+    //   );
+    // }
     
-    await this.cacheManager.set(cacheKeys, response, 604800000);
-    return response.message.content;
+    // await this.cacheManager.set(cacheKeys, response, 604800000);
+    return result//response.message.content;
   }
 
   //FUNÇÃO NÃO ESSENCIAL, PODE SER APAGADA
