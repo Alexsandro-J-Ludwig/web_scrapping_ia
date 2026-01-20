@@ -1,0 +1,37 @@
+{
+  "task": "web_scraping_quimico",
+  "target_site": "https://ptable.com",
+  "agent_profile": "Expert em extração de dados técnicos e estruturação de dados químicos",
+  "parameters": {
+    "input_required": [
+      "elemento_quimico",
+      "idioma_alvo"
+    ],
+    "extraction_map": {
+      "url_logic": "https://ptable.com/?lang={codigo_idioma}",
+      "selectors": {
+        "nome": "Texto centralizado abaixo do símbolo no idioma selecionado",
+        "simbolo": "Letras grandes centralizadas no elemento",
+        "numero_atomic": "Canto superior esquerdo do box",
+        "massa_atomica": "Valor decimal no canto superior direito do box"
+      }
+    }
+  },
+  "instructions": [
+    "1. Identificar o código ISO do idioma fornecido para ajustar a URL.",
+    "2. Localizar o elemento na tabela periódica interativa.",
+    "3. Capturar os dados sem arredondar a massa atômica.",
+    "4. Validar se o nome do elemento corresponde à gramática do idioma solicitado."
+  ],
+  "output_format": {
+    "type": "json_object",
+    "schema": {
+      "nome_elemento": "string",
+      "simbolo": "string",
+      "numero_atomico": "integer",
+      "massa_atomica": "float",
+      "idioma_aplicado": "string"
+    }
+  },
+  "error_handling": "Caso o idioma não exista, processar em Inglês e incluir campo 'status': 'idioma_fallback_en'"
+}
